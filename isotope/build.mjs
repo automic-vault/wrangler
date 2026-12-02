@@ -43,7 +43,7 @@ cpSync(
 );
 run("clang++", [
 	"-std=c++17",
-	"-mmacosx-version-min=14.0",
+	"-mmacosx-version-min=14.4",
 	"-fblocks",
 	"-shared",
 	"-Wl,-install_name,@rpath/automic-vault.node",
