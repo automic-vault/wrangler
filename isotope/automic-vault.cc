@@ -8,8 +8,17 @@
 #include <string>
 #include <vector>
 
+static int requireVaultPeer(xpc_connection_t connection) {
+  xpc_object_t requirement = xpc_dictionary_create_empty();
+  xpc_dictionary_set_string(requirement, "signing-identifier", "com.automicvault");
+  xpc_dictionary_set_string(requirement, "team-identifier", "ZU76A67LGU");
+  xpc_dictionary_set_int64(requirement, "validation-category", 6); // Developer ID
+  int status = xpc_connection_set_peer_lightweight_code_requirement(connection, requirement);
+  xpc_release(requirement);
+  return status;
+}
+
 static const char *service = "com.automicvault.av2.approval";
-static const char *requirement = "anchor apple generic and certificate leaf[subject.OU] = ZU76A67LGU and identifier \"com.automicvault\"";
 static const std::string target = [] {
   char executable[PATH_MAX], resolved[PATH_MAX];
   uint32_t size = sizeof(executable);
@@ -83,7 +92,7 @@ static napi_value request(napi_env env, napi_callback_info info) {
     xpc_release(conflicts);
   }
   xpc_connection_t connection = xpc_connection_create_mach_service(service, nullptr, 0);
-  if (!connection || xpc_connection_set_peer_code_signing_requirement(connection, requirement) != 0) {
+  if (!connection || requireVaultPeer(connection) != 0) {
     if (connection) xpc_release(connection);
     xpc_release(message);
     return fail(env, "Cannot authenticate Automic Vault approval service");
